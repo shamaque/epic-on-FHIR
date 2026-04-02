@@ -5,22 +5,39 @@ function getUrlParam(name) {
 
 const iss = getUrlParam("iss")
 const launch = getUrlParam("launch")
-
+console.log(iss, launch)
 // Detect SMART launch
 if (iss) {
 
-    FHIR.oauth2.authorize({
-        clientId: "916f97a4-2b8d-4c75-be3c-883a57b257e4",
-        scope: "launch openid fhirUser patient/*.read",
-        redirectUri: "http://localhost:3000",
-        iss: iss
-    })
+FHIR.oauth2.authorize({
+    clientId: "916f97a4-2b8d-4c75-be3c-883a57b257e4",
+    scope: "launch openid fhirUser patient/*.read",
+    redirectUri: window.location.origin,
+    iss: iss
+})
 
 } else {
 
 FHIR.oauth2.ready().then(function(client){
 
     const patientId = client.patient.id
+    const userRef = client.getFhirUser()
+     console.log("FHIR User:", userRef)
+     console.log("Patinet ID:", patientId)
+    try{
+
+    fetch(`/api/external-api?patientId=${patientId}`)
+    .then(res => res.json())
+    .then(data => {
+    document.getElementById("pdfViewer").src =
+        "data:application/pdf;base64," + data.pdfBase64
+    })
+
+    }catch(e){
+
+        console.log("Error Getting PDF")
+    }
+
 
     /* -------------------------
        PATIENT DEMOGRAPHICS
@@ -33,13 +50,32 @@ FHIR.oauth2.ready().then(function(client){
 
         const gender = patient.gender || "Unknown"
         const dob = patient.birthDate || "Unknown"
+        const adress = patient.address[0].text || "Address Not Found"
+        const MaritalStatus = patient.maritalStatus.text || "Undefined"
+        const contactNo = patient.telecom[0].value || 'NA'
+
 
         document.getElementById("patient").innerHTML = `
             <b>Name:</b> ${fullName} <br>
             <b>Gender:</b> ${gender} <br>
-            <b>DOB:</b> ${dob}
+            <b>DOB:</b> ${dob} <br>
+            <b>Address:</b>${adress} <br>
+            <b>Marital Status :</b> ${MaritalStatus} <br>
+            <b>Contact Detail :</b> ${contactNo}
         `
     })
+
+
+    //Provider 
+
+    client.request(userRef).then(provider => {
+    console.log("Provider Data:", provider)
+
+    const name = provider.name?.[0]
+    const fullName = name?.given?.join(" ") + " " + name?.family
+
+    console.log("Logged in Provider:", fullName)
+})
 
     /* -------------------------
        MEDICATIONS
@@ -63,7 +99,7 @@ FHIR.oauth2.ready().then(function(client){
             const li = document.createElement("li")
 
             li.innerText =
-                med.medicationCodeableConcept?.text || "Unknown Medication"
+                med.medicationReference.display || "Unknown Medication"
 
             meds.appendChild(li)
 
@@ -76,7 +112,7 @@ FHIR.oauth2.ready().then(function(client){
        ALLERGIES
     --------------------------*/
 
-    client.request("AllergyIntolerance?patient=" + patientId)
+    client.request("List?code=allergies&patient=" + patientId)
 
     .then(function(bundle){
 
@@ -94,7 +130,7 @@ FHIR.oauth2.ready().then(function(client){
             const li = document.createElement("li")
 
             li.innerText =
-                allergy.code?.text || "Unknown Allergy"
+                allergy.code.text || "No Allergies Found"
 
             allergyList.appendChild(li)
 

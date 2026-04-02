@@ -1,25 +1,99 @@
 <!DOCTYPE html>
 <html>
-
 <head>
-<title>Epic SMART App</title>
+    <title>Epic SMART App</title>
 
-<script src="https://cdn.jsdelivr.net/npm/fhirclient/build/fhir-client.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fhirclient/build/fhir-client.js"></script>
 
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: #fff;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        h3 {
+            margin-bottom: 10px;
+            color: #34495e;
+        }
+
+        #patient {
+            line-height: 1.6;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #ecf0f1;
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .header {
+            background: #4a90e2;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+    </style>
 </head>
 
 <body>
 
-<h2>Epic SMART on FHIR Demo</h2>
+<div class="container">
 
-<h3>Patient</h3>
-<div id="patient"></div>
-<h3>Medications</h3>
-<ul id="meds"></ul>
-<h3>Allergies</h3>
-<ul id="allergies"></ul>
+    <div class="header">
+        🏥 SMART on FHIR Patient Dashboard
+    </div>
+
+    <div class="card">
+        <h3>👤 Patient Information</h3>
+        <div id="patient">Loading...</div>
+    </div>
+
+    <div class="card">
+        <h3>💊 Medications</h3>
+        <ul id="meds"></ul>
+    </div>
+
+    <div class="card">
+        <h3>⚠️ Allergies</h3>
+        <ul id="allergies"></ul>
+    </div>
+
+    <h3>Vitals Report</h3>
+    <iframe id="pdfViewer" width="100%" height="600px"></iframe>
+
+</div>
+
 <script src="script.js"></script>
 
 </body>
-
 </html>
